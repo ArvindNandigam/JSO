@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JSO JobMatch Intelligence Agent</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Header with nav tabs -->
+  <header>
+    <div class="logo">JSO <span>JobMatch</span></div>
+    <p class="tagline">Intelligence Agent — AI-Powered Job Recommendations</p>
+    <nav class="tabs">
+      <button class="tab active" data-tab="candidate">🎯 Candidate</button>
+      <button class="tab" data-tab="recruiter">👔 Recruiter View</button>
+      <button class="tab" data-tab="market">📈 Market Insights</button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ════════════════════ CANDIDATE TAB ════════════════════ -->
+    <div class="tab-panel active" id="panel-candidate">
+
+      <!-- AI Workflow Visualization (Feature #22) -->
+      <section class="workflow-section">
+        <h2>AI Agent Pipeline</h2>
+        <div class="workflow">
+          <div class="workflow-step active" id="ws-input">
+            <div class="step-icon">📄</div>
+            <div class="step-label">Resume Input</div>
+          </div>
+          <div class="workflow-arrow">→</div>
+          <div class="workflow-step" id="ws-extract">
+            <div class="step-icon">🔍</div>
+            <div class="step-label">Skill Extraction</div>
+          </div>
+          <div class="workflow-arrow">→</div>
+          <div class="workflow-step" id="ws-embed">
+            <div class="step-icon">🧬</div>
+            <div class="step-label">Resume Embedding</div>
+          </div>
+          <div class="workflow-arrow">→</div>
+          <div class="workflow-step" id="ws-match">
+            <div class="step-icon">⚙️</div>
+            <div class="step-label">Job Matching</div>
+          </div>
+          <div class="workflow-arrow">→</div>
+          <div class="workflow-step" id="ws-rank">
+            <div class="step-icon">🏆</div>
+            <div class="step-label">Recommendation Ranking</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Resume Input (Features #1) -->
+      <section class="input-section">
+        <h2>📄 Upload / Paste Your Resume</h2>
+        <textarea id="resumeInput" rows="10"
+          placeholder="Paste your resume text here...
+
+Example:
+I am a software engineer with 4 years of experience. Skilled in Python, JavaScript, React, Node.js, SQL, and Machine Learning. Completed B.Tech in Computer Science from IIT Delhi. AWS Certified. Built a recommendation engine and an NLP chatbot."
+        ></textarea>
+        <div class="input-actions">
+          <label class="file-upload-label" for="pdfUpload">📎 Upload PDF (optional)</label>
+          <input type="file" id="pdfUpload" accept=".pdf,.txt" />
+          <button id="analyzeBtn">🚀 Analyze &amp; Find Jobs</button>
+        </div>
+      </section>
+
+      <!-- Job Filters (Feature #11) -->
+      <section class="filter-section hidden" id="filterSection">
+        <h2>🔎 Filter Jobs</h2>
+        <div class="filter-grid">
+          <div class="filter-group">
+            <label>Location</label>
+            <select id="filterLocation">
+              <option value="">All Locations</option>
+              <option value="Bangalore">Bangalore</option>
+              <option value="Hyderabad">Hyderabad</option>
+              <option value="Pune">Pune</option>
+              <option value="Mumbai">Mumbai</option>
+              <option value="Chennai">Chennai</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Noida">Noida</option>
+              <option value="Remote">Remote</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Experience Level</label>
+            <select id="filterExperience">
+              <option value="">All Levels</option>
+              <option value="Junior">Junior (1-3 years)</option>
+              <option value="Mid">Mid (3-5 years)</option>
+              <option value="Senior">Senior (5+ years)</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Job Type</label>
+            <select id="filterJobType">
+              <option value="">All Types</option>
+              <option value="Full-time">Full-time</option>
+              <option value="Contract">Contract</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Work Mode</label>
+            <select id="filterRemote">
+              <option value="">All Modes</option>
+              <option value="Remote">Remote</option>
+              <option value="Onsite">Onsite</option>
+              <option value="Hybrid">Hybrid</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <button id="applyFilters" class="btn-filter">Apply Filters</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Loading Indicator -->
+      <div id="loader" class="loader hidden">
+        <div class="spinner"></div>
+        <p>Agent is analyzing your resume...</p>
+      </div>
+
+      <!-- ──── Results Dashboard ──── -->
+      <div id="dashboard" class="dashboard hidden">
+
+        <!-- Candidate Profile Summary (Feature #12) -->
+        <section class="summary-section">
+          <h2>🧑‍💼 Candidate Profile Summary</h2>
+          <p id="profileSummary" class="profile-summary-text"></p>
+        </section>
+
+        <!-- Extracted Profile (Features #2, #3) -->
+        <section class="profile-section">
+          <h2>📋 Extracted Profile</h2>
+          <div class="profile-grid">
+            <div class="profile-card">
+              <h3>Skills Detected</h3>
+              <div id="skillsList" class="tags"></div>
+            </div>
+            <div class="profile-card">
+              <h3>Education</h3>
+              <div id="educationList" class="tags"></div>
+            </div>
+            <div class="profile-card">
+              <h3>Experience</h3>
+              <p id="experienceText" class="highlight-text"></p>
+            </div>
+            <div class="profile-card">
+              <h3>Certifications</h3>
+              <div id="certsList" class="tags"></div>
+            </div>
+            <div class="profile-card full-width">
+              <h3>Projects Detected</h3>
+              <ul id="projectsList" class="projects-list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Resume Embedding Simulation (Feature #25) -->
+        <section class="embedding-section">
+          <h2>🧬 Resume Embedding Simulation</h2>
+          <p class="section-desc">Simulated vector representation of your skill profile across the job market skill space.</p>
+          <div id="embeddingViz" class="embedding-viz"></div>
+        </section>
+
+        <!-- Top Job Recommendations (Features #5, #6, #7, #13, #14) -->
+        <section class="recommendations-section">
+          <h2>🏆 Top 5 Job Recommendations</h2>
+          <div id="jobCards" class="job-cards"></div>
+        </section>
+
+        <!-- Skill Gap Analysis (Feature #8, #24) -->
+        <section class="gap-section">
+          <h2>📊 Skill Gap Analysis</h2>
+          <div id="gapChart" class="gap-chart"></div>
+        </section>
+
+        <!-- Career Path Suggestions (Feature #10) -->
+        <section class="career-section">
+          <h2>🛤️ Career Path Suggestions</h2>
+          <div id="careerPaths" class="career-paths"></div>
+        </section>
+
+        <!-- Learning Recommendations (Feature #27) -->
+        <section class="learning-section">
+          <h2>📚 Learning Recommendations</h2>
+          <div id="learningRecs" class="learning-recs"></div>
+        </section>
+
+        <!-- Resume Improvement Suggestions (Feature #15) -->
+        <section class="suggestions-section">
+          <h2>💡 Resume Improvement Suggestions</h2>
+          <div id="resumeSuggestions" class="resume-suggestions"></div>
+        </section>
+
+        <!-- Application Tracking Simulation (Feature #17) -->
+        <section class="tracking-section">
+          <h2>📋 Application Tracking (Simulation)</h2>
+          <div class="tracking-pipeline">
+            <div class="track-stage">
+              <div class="track-count" id="trackApplied">0</div>
+              <div class="track-label">Applied</div>
+            </div>
+            <div class="track-arrow">→</div>
+            <div class="track-stage">
+              <div class="track-count" id="trackInterview">0</div>
+              <div class="track-label">Interview</div>
+            </div>
+            <div class="track-arrow">→</div>
+            <div class="track-stage">
+              <div class="track-count" id="trackOffer">0</div>
+              <div class="track-label">Offer</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Responsible AI Notices (Features #19, #20, #21) -->
+        <section class="responsible-ai-section">
+          <h2>🛡️ Responsible AI</h2>
+          <div class="ai-notices">
+            <div class="notice">
+              <strong>Fair Recommendations:</strong> All recommendations are based solely on skills and experience. Personal attributes such as age, gender, or ethnicity are not used in any analysis.
+            </div>
+            <div class="notice">
+              <strong>Data Privacy:</strong> Your resume data is processed in-memory only and is not stored permanently. All analysis is performed securely on the server and discarded after the response.
+            </div>
+            <div class="notice">
+              <strong>Bias Prevention:</strong> This system avoids demographic bias by focusing exclusively on skill matching and professional qualifications.
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ════════════════════ RECRUITER TAB (Feature #16) ════════════════════ -->
+    <div class="tab-panel" id="panel-recruiter">
+      <section class="recruiter-section">
+        <h2>👔 Recruiter Dashboard</h2>
+        <p class="section-desc">Simulated recruiter view showing candidate compatibility analysis.</p>
+        <div id="recruiterDash" class="recruiter-placeholder">
+          <p>Analyze a candidate resume in the <strong>Candidate</strong> tab first to populate this view.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ════════════════════ MARKET TAB (Feature #18) ════════════════════ -->
+    <div class="tab-panel" id="panel-market">
+      <section class="market-section">
+        <h2>📈 Job Market Insights</h2>
+        <div class="market-grid">
+          <div class="market-card">
+            <h3>🔥 Top In-Demand Skills</h3>
+            <div id="marketSkills" class="market-bars"></div>
+          </div>
+          <div class="market-card">
+            <h3>🏢 Most Popular Roles</h3>
+            <div id="marketRoles" class="market-bars"></div>
+          </div>
+          <div class="market-card">
+            <h3>💰 Average Salary Ranges (LPA)</h3>
+            <div id="marketSalary" class="market-bars"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ════════════════════ CHAT ASSISTANT (Feature #26) ════════════════════ -->
+    <div id="chatWidget" class="chat-widget">
+      <button id="chatToggle" class="chat-toggle">💬</button>
+      <div id="chatPanel" class="chat-panel hidden">
+        <div class="chat-header">
+          <span>JSO AI Assistant</span>
+          <button id="chatClose" class="chat-close">✕</button>
+        </div>
+        <div id="chatMessages" class="chat-messages">
+          <div class="chat-msg bot">Hello! I'm the JSO JobMatch AI Assistant. Ask me about job matches, career paths, or skill gaps!</div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="Ask a question..." />
+          <button id="chatSend">➤</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    <p>JSO JobMatch Intelligence Agent &copy; 2026 — Prototype Demo</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

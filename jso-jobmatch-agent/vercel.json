@@ -3,19 +3,19 @@
   "functions": {
     "api/match-jobs.js": {
       "maxDuration": 10
+    },
+    "api/chat.js": {
+      "maxDuration": 10
     }
   },
   "routes": [
     {
-      "src": "api/match-jobs.js",
-      "dest": "/api/match-jobs"
+      "src": "/api/(.*)",
+      "dest": "/api/$1"
     },
     {
-      "src": "backend/server.js",
-      "dest": "/"
+      "src": "/(.*)",
+      "dest": "/$1"
     }
-  ],
-  "env": {
-    "GEMINI_API_KEY": "@gemini_api_key"
-  }
+  ]
 }
