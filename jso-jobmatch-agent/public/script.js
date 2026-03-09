@@ -22,6 +22,17 @@ const resumeSuggestionsEl = document.getElementById("resumeSuggestions");
 const embeddingViz = document.getElementById("embeddingViz");
 const filterSection = document.getElementById("filterSection");
 
+// Agent interface elements
+const agentInput = document.getElementById("agentInput");
+const agentSendBtn = document.getElementById("agentSendBtn");
+const quickAnalyzeBtn = document.getElementById("quickAnalyzeBtn");
+const conversationArea = document.getElementById("conversationArea");
+const userMessages = document.getElementById("userMessages");
+
+// Tab navigation elements
+const tabs = document.querySelectorAll(".tab");
+const tabPanels = document.querySelectorAll(".tab-panel");
+
 // Workflow step elements
 const wsInput = document.getElementById("ws-input");
 const wsExtract = document.getElementById("ws-extract");
@@ -49,9 +60,206 @@ const chatMessages = document.getElementById("chatMessages");
 const chatInput = document.getElementById("chatInput");
 const chatSend = document.getElementById("chatSend");
 
-// Tab elements
-const tabs = document.querySelectorAll(".tab");
-const tabPanels = document.querySelectorAll(".tab-panel");
+// ── Agent Conversation Logic ──
+let conversationHistory = [];
+let currentResumeText = "";
+
+// Add user message to conversation
+function addUserMessage(message) {
+  const userDiv = document.createElement("div");
+  userDiv.className = "agent-message user";
+  userDiv.innerHTML = `
+    <div class="agent-avatar">👤</div>
+    <div class="agent-bubble">${message}</div>
+  `;
+  conversationArea.appendChild(userDiv);
+  conversationArea.scrollTop = conversationArea.scrollHeight;
+}
+
+// Add agent message to conversation
+function addAgentMessage(message) {
+  const agentDiv = document.createElement("div");
+  agentDiv.className = "agent-message";
+  agentDiv.innerHTML = `
+    <div class="agent-avatar">🤖</div>
+    <div class="agent-bubble">${message}</div>
+  `;
+  conversationArea.appendChild(agentDiv);
+  conversationArea.scrollTop = conversationArea.scrollHeight;
+}
+
+// Process user input with AI intelligence
+async function processAgentInput(userMessage) {
+  addUserMessage(userMessage);
+  
+  // Show typing indicator
+  const typingDiv = document.createElement("div");
+  typingDiv.className = "agent-message";
+  typingDiv.innerHTML = `
+    <div class="agent-avatar">🤖</div>
+    <div class="agent-bubble">🤔 Thinking...</div>
+  `;
+  conversationArea.appendChild(typingDiv);
+  conversationArea.scrollTop = conversationArea.scrollHeight;
+
+  // Analyze the user's intent and respond accordingly
+  const response = await generateAgentResponse(userMessage);
+  
+  // Remove typing indicator and add response
+  typingDiv.remove();
+  addAgentMessage(response);
+}
+
+// Generate intelligent agent responses
+async function generateAgentResponse(userMessage) {
+  const message = userMessage.toLowerCase();
+  let resumeText = currentResumeText || userMessage;
+
+  // Check if this is a resume paste
+  if (message.length > 200 && (message.includes("experience") || message.includes("skills") || message.includes("education"))) {
+    currentResumeText = userMessage;
+    return await analyzeResumeIntelligently(userMessage);
+  }
+
+  // Handle different conversation intents
+  if (message.includes("hello") || message.includes("hi") || message.includes("hey")) {
+    return "Hello! I'm your AI Career Intelligence Agent. I can help you find the perfect job opportunities based on your skills and experience. Tell me about your background or paste your resume to get started!";
+  }
+
+  if (message.includes("python") || message.includes("javascript") || message.includes("react") || message.includes("node")) {
+    return await provideSkillSpecificAdvice(message);
+  }
+
+  if (message.includes("remote") || message.includes("work from home")) {
+    return "Great choice! Remote opportunities are abundant. Based on current market trends, Python, JavaScript, and Cloud Computing skills have the highest remote job availability. Would you like me to analyze your resume for remote-specific opportunities?";
+  }
+
+  if (message.includes("salary") || message.includes("pay") || message.includes("lpa")) {
+    return "Salary ranges vary by role and experience:\n• Junior (1-3 yrs): 6-14 LPA\n• Mid (3-5 yrs): 14-30 LPA\n• Senior (5+ yrs): 25-50+ LPA\n\nSkills like AI/ML and Cloud Computing typically command 20-30% higher salaries. Want me to analyze your specific profile?";
+  }
+
+  if (message.includes("skills") || message.includes("learn") || message.includes("improve")) {
+    return "I'd be happy to help you identify skill gaps! Based on current market demand, the most valuable skills are:\n• Python & AI/ML\n• JavaScript & React\n• Cloud Computing (AWS/Azure)\n• DevOps (Docker, K8s)\n\nPaste your resume and I'll provide personalized recommendations!";
+  }
+
+  if (message.includes("career") || message.includes("path") || message.includes("role")) {
+    return "Let me suggest some career paths! Based on your skills, you could explore:\n• Full Stack Development (if you have both frontend & backend)\n• Data Science (if you have Python & ML)\n• Cloud Architecture (if you have AWS/Azure)\n• DevOps Engineering (if you have Docker/K8s)\n\nTell me about your current skills and I'll provide more specific guidance!";
+  }
+
+  // Default intelligent response
+  return "I understand you're looking for career guidance! I can help you with:\n• Resume analysis and skill extraction\n• Job matching and recommendations\n• Career path suggestions\n• Learning recommendations\n\nCould you tell me about your experience or paste your resume so I can provide personalized advice?";
+}
+
+// Analyze resume with AI intelligence
+async function analyzeResumeIntelligently(resumeText) {
+  try {
+    setWorkflowStep(1);
+    await delay(500);
+    setWorkflowStep(2);
+    await delay(500);
+    setWorkflowStep(3);
+
+    const response = await fetch("/api/match-jobs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ resume_text: resumeText }),
+    });
+
+    if (!response.ok) throw new Error(`Server error: ${response.status}`);
+    const data = await response.json();
+
+    setWorkflowStep(4);
+    await delay(300);
+    setWorkflowStep(5);
+
+    // Update resume input for traditional mode
+    resumeInput.value = resumeText;
+    
+    // Show results
+    displayResults(data);
+    showDashboard();
+
+    // Generate intelligent summary
+    const skills = data.extractedProfile.skills;
+    const experience = data.extractedProfile.experienceYears;
+    const topJobs = data.recommendations.slice(0, 3);
+
+    let responseMessage = `🎯 **Analysis Complete!**\n\nI've analyzed your profile and found some great insights:\n\n`;
+    responseMessage += `📋 **Skills Detected:** ${skills.length} key skills including ${skills.slice(0, 3).map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(", ")}\n\n`;
+    
+    if (experience) {
+      responseMessage += `💼 **Experience:** ${experience} years\n\n`;
+    }
+
+    responseMessage += `🏆 **Top Matches:**\n`;
+    topJobs.forEach((job, i) => {
+      responseMessage += `${i + 1}. ${job.job.title} at ${job.job.company} (${job.score}% match)\n`;
+    });
+
+    responseMessage += `\n💡 **Next Steps:** I can help you with skill gap analysis, career path suggestions, or learning recommendations. What would you like to explore?`;
+
+    return responseMessage;
+
+  } catch (error) {
+    setWorkflowStep(0);
+    return "❌ I had trouble analyzing your resume. Could you try pasting it again, or use the traditional upload method below? Make sure your text includes clear skill descriptions and experience details.";
+  }
+}
+
+// Provide skill-specific advice
+async function provideSkillSpecificAdvice(message) {
+  const skills = [];
+  if (message.includes("python")) skills.push("python");
+  if (message.includes("javascript") || message.includes("js")) skills.push("javascript");
+  if (message.includes("react")) skills.push("react");
+  if (message.includes("node")) skills.push("node.js");
+  if (message.includes("aws")) skills.push("aws");
+
+  if (skills.length === 0) {
+    return "I'd love to help with specific skills! Could you tell me which technologies you're working with? For example: Python, JavaScript, React, AWS, etc.";
+  }
+
+  let advice = `🚀 **Great choice focusing on ${skills.map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(" & ")}!**\n\n`;
+  
+  if (skills.includes("python")) {
+    advice += "🐍 Python is in high demand, especially in Data Science and AI. Average salary: 15-25 LPA for experienced developers.\n";
+  }
+  if (skills.includes("javascript")) {
+    advice += "⚡ JavaScript is essential for web development. Combined with React/Node.js, you can command 12-20 LPA.\n";
+  }
+  if (skills.includes("aws")) {
+    advice += "☁️ AWS skills are gold in the market! Cloud architects earn 18-35 LPA with good experience.\n";
+  }
+
+  advice += "\n💡 Want me to analyze your full resume to see how these skills fit into job opportunities?";
+
+  return advice;
+}
+
+// Event listeners for agent interface
+agentSendBtn.addEventListener("click", () => {
+  const message = agentInput.value.trim();
+  if (message) {
+    processAgentInput(message);
+    agentInput.value = "";
+  }
+});
+
+agentInput.addEventListener("keypress", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    agentSendBtn.click();
+  }
+});
+
+quickAnalyzeBtn.addEventListener("click", () => {
+  const message = agentInput.value.trim();
+  if (message) {
+    processAgentInput(message);
+  } else {
+    addAgentMessage("📝 Please tell me about your experience or paste your resume first!");
+  }
+});
 
 // State – store the last API response for reuse
 let lastResponse = null;
@@ -72,17 +280,90 @@ tabs.forEach((tab) => {
 });
 
 // ══════════════════════════════════════════════
-//  PDF / text file upload handler
+//  PDF / text file upload handler with PDF.js
 // ══════════════════════════════════════════════
-pdfUpload.addEventListener("change", (e) => {
+pdfUpload.addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    resumeInput.value = ev.target.result;
-  };
-  reader.readAsText(file); // works for .txt; PDF would need a proper parser
+  
+  if (file.type === "application/pdf") {
+    // Show loading message
+    addAgentMessage("📄 Processing PDF... Extracting text from your resume.");
+    
+    try {
+      const text = await extractTextFromPDF(file);
+      
+      if (text && text.length > 100) {
+        resumeInput.value = text;
+        agentInput.value = text;
+        addAgentMessage("✅ PDF processed successfully! I've extracted " + text.length + " characters from your resume. Would you like me to analyze it now?");
+      } else {
+        addAgentMessage("⚠️ I could extract some text, but it might be incomplete. Here's what I found:\n\n" + (text || "No readable text found") + "\n\nFor best results, try copying and pasting the text directly from your PDF.");
+      }
+    } catch (error) {
+      console.error('PDF extraction error:', error);
+      addAgentMessage("❌ I had trouble extracting text from your PDF. This can happen with:\n• Scanned PDFs (images instead of text)\n• Password-protected PDFs\n• Complex formatting\n\nTry copying and pasting the text directly for best results.");
+    }
+    
+    // Clear the file input
+    e.target.value = '';
+    
+  } else if (file.type === "text/plain") {
+    // For text files
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const text = ev.target.result;
+      resumeInput.value = text;
+      agentInput.value = text;
+      addAgentMessage("📄 Text file uploaded successfully! I can see your resume content. Would you like me to analyze it now?");
+    };
+    reader.readAsText(file);
+  } else {
+    addAgentMessage("❌ Unsupported file format. Please upload a PDF or text file (.txt), or simply paste your resume text directly in the chat.");
+    e.target.value = '';
+  }
 });
+
+// PDF.js text extraction function
+async function extractTextFromPDF(file) {
+  try {
+    // Set up PDF.js worker
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    
+    // Convert file to array buffer
+    const arrayBuffer = await file.arrayBuffer();
+    
+    // Load PDF document
+    const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+    
+    let fullText = '';
+    
+    // Extract text from each page
+    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+      const page = await pdf.getPage(pageNum);
+      const textContent = await page.getTextContent();
+      
+      // Combine text items
+      const pageText = textContent.items
+        .map(item => item.str)
+        .join(' ');
+      
+      fullText += pageText + '\n';
+    }
+    
+    // Clean up the extracted text
+    fullText = fullText
+      .replace(/\s+/g, ' ')  // Replace multiple spaces with single space
+      .replace(/\n\s*\n/g, '\n')  // Replace multiple newlines with single newline
+      .trim();
+    
+    return fullText;
+    
+  } catch (error) {
+    console.error('PDF.js extraction failed:', error);
+    throw error;
+  }
+}
 
 // ══════════════════════════════════════════════
 //  Helpers

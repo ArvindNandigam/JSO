@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JSO JobMatch Intelligence Agent</title>
   <link rel="stylesheet" href="style.css" />
+  <!-- PDF.js library for PDF text extraction -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
   <!-- Header with nav tabs -->
@@ -56,17 +58,46 @@
 
       <!-- Resume Input (Features #1) -->
       <section class="input-section">
-        <h2>📄 Upload / Paste Your Resume</h2>
-        <textarea id="resumeInput" rows="10"
-          placeholder="Paste your resume text here...
-
-Example:
-I am a software engineer with 4 years of experience. Skilled in Python, JavaScript, React, Node.js, SQL, and Machine Learning. Completed B.Tech in Computer Science from IIT Delhi. AWS Certified. Built a recommendation engine and an NLP chatbot."
-        ></textarea>
-        <div class="input-actions">
-          <label class="file-upload-label" for="pdfUpload">📎 Upload PDF (optional)</label>
-          <input type="file" id="pdfUpload" accept=".pdf,.txt" />
-          <button id="analyzeBtn">🚀 Analyze &amp; Find Jobs</button>
+        <h2>🤖 AI Career Assistant</h2>
+        <div class="agent-interface">
+          <div class="conversation-area" id="conversationArea">
+            <div class="agent-message">
+              <div class="agent-avatar">🤖</div>
+              <div class="agent-bubble">
+                Hello! I'm your AI Career Intelligence Agent. I can help you:
+                <ul>
+                  <li>📋 Analyze your resume and skills</li>
+                  <li>🎯 Find matching job opportunities</li>
+                  <li>🛤️ Suggest career paths</li>
+                  <li>📚 Recommend learning resources</li>
+                </ul>
+                <strong>Tell me about your experience or paste your resume to get started!</strong>
+              </div>
+            </div>
+            <div class="agent-message user" id="userMessages"></div>
+          </div>
+          <div class="agent-input-area">
+            <textarea id="agentInput" rows="3" placeholder="Type your message or paste your resume here... You can say things like:
+'I'm a Python developer with 3 years experience looking for remote jobs'
+or paste your full resume text..."></textarea>
+            <div class="agent-actions">
+              <button id="agentSendBtn">💬 Send Message</button>
+              <button id="quickAnalyzeBtn">⚡ Quick Resume Analysis</button>
+            </div>
+          </div>
+        </div>
+        <div class="traditional-mode">
+          <details>
+            <summary>📄 Traditional Resume Upload (Advanced)</summary>
+            <textarea id="resumeInput" rows="6"
+              placeholder="Paste your resume text here for detailed analysis..."
+            ></textarea>
+            <div class="input-actions">
+              <label class="file-upload-label" for="pdfUpload">📎 Upload PDF (optional)</label>
+              <input type="file" id="pdfUpload" accept=".pdf,.txt" />
+              <button id="analyzeBtn">🚀 Analyze &amp; Find Jobs</button>
+            </div>
+          </details>
         </div>
       </section>
 
