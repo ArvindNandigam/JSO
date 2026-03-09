@@ -1,0 +1,19 @@
+{
+  "name": "jso-jobmatch-agent",
+  "version": "1.0.0",
+  "description": "JSO JobMatch Intelligence Agent - AI-powered resume analysis and job matching",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "build": "echo 'Build complete'",
+    "vercel-build": "echo 'Vercel build complete'"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "@google/generative-ai": "^0.1.0"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

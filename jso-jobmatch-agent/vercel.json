@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "functions": {
+    "api/match-jobs.js": {
+      "maxDuration": 10
+    }
+  },
+  "routes": [
+    {
+      "src": "api/match-jobs.js",
+      "dest": "/api/match-jobs"
+    },
+    {
+      "src": "backend/server.js",
+      "dest": "/"
+    }
+  ],
+  "env": {
+    "GEMINI_API_KEY": "@gemini_api_key"
+  }
+}
