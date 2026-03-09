@@ -736,7 +736,7 @@ let marketLoaded = false;
 async function loadMarketInsights() {
   if (marketLoaded) return;
   try {
-    const res = await fetch("/market-insights");
+    const res = await fetch("/api/market-insights");
     const data = await res.json();
     renderMarketInsights(data);
     marketLoaded = true;

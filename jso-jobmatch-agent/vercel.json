@@ -2,20 +2,28 @@
   "version": 2,
   "functions": {
     "api/match-jobs.js": {
-      "maxDuration": 10
+      "maxDuration": 30,
+      "includeFiles": "data/**"
     },
     "api/chat.js": {
+      "maxDuration": 10,
+      "includeFiles": "data/**"
+    },
+    "api/market-insights.js": {
+      "maxDuration": 10
+    },
+    "api/index.js": {
       "maxDuration": 10
     }
   },
-  "routes": [
-    {
-      "src": "/api/(.*)",
-      "dest": "/api/$1"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/$1"
-    }
+  "rewrites": [
+    { "source": "/api/match-jobs", "destination": "/api/match-jobs" },
+    { "source": "/api/chat", "destination": "/api/chat" },
+    { "source": "/api/market-insights", "destination": "/api/market-insights" },
+    { "source": "/api/health", "destination": "/api/index" },
+    { "source": "/api", "destination": "/api/index" },
+    { "source": "/match-jobs", "destination": "/api/match-jobs" },
+    { "source": "/chat", "destination": "/api/chat" },
+    { "source": "/market-insights", "destination": "/api/market-insights" }
   ]
 }

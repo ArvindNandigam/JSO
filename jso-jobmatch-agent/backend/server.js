@@ -19,7 +19,7 @@ const jobs = JSON.parse(fs.readFileSync(jobsPath, "utf-8"));
 // ──────────────────────────────────────────────
 //  Gemini AI Configuration (FREE)
 // ──────────────────────────────────────────────
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || 'AIzaSyABHQErnLEIjE5CTEfNUqgh4rVvZ32ohh0');
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
 // ──────────────────────────────────────────────

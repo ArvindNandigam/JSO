@@ -455,7 +455,7 @@ let marketLoaded = false;
 async function loadMarketInsights() {
   if (marketLoaded) return;
   try {
-    const res = await fetch("/market-insights");
+    const res = await fetch("/api/market-insights");
     const data = await res.json();
     renderMarketInsights(data);
     marketLoaded = true;
@@ -524,7 +524,7 @@ async function sendChat() {
   chatMessages.scrollTop = chatMessages.scrollHeight;
 
   try {
-    const res = await fetch("/chat", {
+    const res = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message: msg, resume_text: resumeInput.value.trim() || null }),
@@ -576,7 +576,7 @@ async function runAnalysis(filters) {
     const body = { resume_text: text };
     if (filters) body.filters = filters;
 
-    const response = await fetch("/match-jobs", {
+    const response = await fetch("/api/match-jobs", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
